@@ -804,19 +804,8 @@ kbd { padding: 1px 3px; border: 1px solid #74878070; border-radius: 3px; font: 1
   text-align: center;
 }
 
-/* the Riftline seal: a wax stamp with the role, and a thin rift seam running from it into the portrait */
+/* card frames position the cost gem */
 .card-top, .slot-card, #lobby-hand li { position: relative; }
-.card-sigil { position: absolute; z-index: 2; right: 5px; bottom: 4px; width: 22px; height: 22px; border-radius: 47% 53% 50% 46%;
-  background: radial-gradient(circle at 38% 32%, color-mix(in srgb, var(--tier) 55%, #fff), var(--tier) 48%, var(--tier-dark));
-  box-shadow: 0 1px 0 #0005, inset 0 -1px 2px #0003; display: grid; place-items: center; pointer-events: none; }
-.slot-card .card-sigil { bottom: auto; top: calc(clamp(53px, 12vw, 86px) - 20px); }
-.card-sigil svg { width: 13px; height: 13px; fill: none; stroke: var(--tier-ink); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.card-sigil::before { content: ""; position: absolute; right: 15px; bottom: 15px; width: 30px; height: 18px; pointer-events: none;
-  background: var(--seam); opacity: .85;
-  clip-path: polygon(100% 100%, 82% 66%, 88% 60%, 62% 42%, 68% 36%, 38% 22%, 43% 16%, 0 0, 36% 26%, 31% 31%, 58% 47%, 52% 53%, 76% 70%, 70% 76%); }
-.hand .card-sigil { width: 18px; height: 18px; right: 4px; bottom: 3px; }
-.hand .card-sigil svg { width: 11px; height: 11px; }
-#next-card .card-sigil { display: none; }
 .deck-header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .deck-header h2 { flex: 1 1 auto; }
 .deck-average { display: flex; align-items: center; gap: 8px; margin: 0; font: 800 11px/1.05 var(--title); color: #5a4a3c; text-transform: uppercase; letter-spacing: .04em; }
@@ -951,12 +940,8 @@ kbd { padding: 1px 3px; border: 1px solid #74878070; border-radius: 3px; font: 1
 .card-name, .deck-slots strong { overflow-wrap: normal; word-break: normal; text-wrap: balance; }
 .hand .card:has(> .card-top[data-tier]) .card-name { padding-inline: 6px; }
 
-/* ---------- Cost gem at the bottom right of every portrait; the role seal takes the top left ---------- */
+/* ---------- Cost gem at the bottom right of every portrait ---------- */
 .hand .card-top .cost, .card-top .cost, .workshop-card .cost { top: auto; left: auto; right: 6px; bottom: 6px; }
-.card-sigil, .hand .card-sigil { top: 5px; left: 5px; right: auto; bottom: auto; }
-/* No rift seam: with the seal at the top left it crossed the fighter like a lightning bolt. */
-.card-sigil::before { content: none; }
 .slot-card .slot-cost { top: calc(clamp(53px, 12vw, 86px) - 20px); left: auto; right: 6px; }
-.slot-card .card-sigil { top: 7px; left: 7px; bottom: auto; }
 #next-card .cost { top: auto; left: auto; right: 4px; bottom: 4px; }
 #main-menu #lobby-hand .cost { top: auto; left: auto; right: 3px; bottom: 3px; }

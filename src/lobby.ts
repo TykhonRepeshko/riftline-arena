@@ -3,7 +3,7 @@ import type { Fighter } from "./fighters.ts";
 import { cardCatalog, cardById } from "./cards.ts";
 import type { Card } from "./cards.ts";
 import { profiles } from "./fighter-profiles.ts";
-import { button, cardArtwork, cardContents, cardSigil, cardTier, element } from "./game-dom.ts";
+import { button, cardArtwork, cardContents, cardTier, element } from "./game-dom.ts";
 import { validDeck, TICK_RATE, HAND_SIZE } from "./match.ts";
 import type { Match } from "./match.ts";
 import { createFighterPreview } from "./showcase.ts";
@@ -252,7 +252,7 @@ export function connectLobby(match: MatchControls): void {
       pick.dataset.dragFighter = id;
       pick.setAttribute("aria-haspopup", "dialog");
       pick.dataset.tier = cardTier(card);
-      pick.innerHTML = cardArtwork(card) + cardSigil(card);
+      pick.innerHTML = cardArtwork(card);
       const name = document.createElement("strong");
       name.textContent = card.name;
       const indexLabel = document.createElement("span");

@@ -1,12 +1,14 @@
 # Riftline Arena
 
+**Play it now:** [riftline-arena.jumpy-church.workers.dev](https://riftline-arena.jumpy-church.workers.dev) — works on a phone or in any desktop browser, no install or account. Use **Play a friend** to send a duel invite.
+
 Riftline Arena is an original real-time card tactics game for phone and desktop browsers, in the lane-battler genre popularized by Clash Royale. Two players spend regenerating charge to deploy fighters across two bridges, defend their sentries and try to break the rival command core within three minutes. Every screen uses one phone-style portrait column, so the game looks the same on a phone and in a desktop browser window and fits the window height without zooming.
 
 The genre conventions are familiar: an eight-card deck, a four-card hand with a visible next card, charge, two lanes and overtime. Everything else is original, including the 16 fighters and their abilities, the three arenas, the bots, the art and the audio. All art is drawn in code and all audio is synthesized at runtime, so the game ships no image sprites or sound files. The only bundled assets are two open-source fonts (Fredoka and Nunito, SIL OFL).
 
 ## Try it in five minutes
 
-1. Start Docker Desktop, then run `docker compose up --build` in this folder and open [http://localhost:8080](http://localhost:8080).
+1. Open the [public build](https://riftline-arena.jumpy-church.workers.dev), or run it locally: start Docker Desktop, run `docker compose up --build` in this folder and open [http://localhost:8080](http://localhost:8080).
 2. On the **Arena** tab, choose **Normal** and press **Battle**. Pick a card with the mouse or keys **1–4**, then click a highlighted tile on your side.
 3. Open **Deck**, drag a fighter from the collection onto a slot, press **Save & equip**, and start another battle with the new deck.
 4. Play yourself: in one tab choose **Play a friend → Create invite**, open the invite link in a second browser window and press **Join duel**. Each window plays from the bottom of the screen.
@@ -74,14 +76,15 @@ pnpm dev
 
 Bot matches, decks, training and challenges work under plain Vite. Online duels need Docker or Cloudflare, because Vite has no duel API.
 
-**Public build on Cloudflare:**
+**Public build on Cloudflare:** the live game runs at [riftline-arena.jumpy-church.workers.dev](https://riftline-arena.jumpy-church.workers.dev). Publishing a new version replaces it at the same address:
 
 ```sh
 pnpm build
-pnpm dlx wrangler@4.170.0 deploy --temporary
+pnpm dlx wrangler@4.170.0 login   # once per machine
+pnpm dlx wrangler@4.170.0 deploy
 ```
 
-A temporary deployment lasts about an hour. Wrangler also prints a private claim link for keeping the address. To get a permanent address, run `pnpm dlx wrangler@4.170.0 login` and then `pnpm dlx wrangler@4.170.0 deploy`. See the [Cloudflare guide](https://developers.cloudflare.com/workers/platform/claim-deployments/).
+Without a Cloudflare login, `pnpm dlx wrangler@4.170.0 deploy --temporary` publishes a throwaway preview on a new address that lasts about an hour. See the [Cloudflare guide](https://developers.cloudflare.com/workers/platform/claim-deployments/).
 
 **Local network with Docker:** Compose binds to `127.0.0.1` by default. For a trusted LAN, set `RIFTLINE_BIND=0.0.0.0` and `RIFTLINE_INVITE_ORIGIN=http://<host-lan-ip>:8080` in `.env`, then run `docker compose up --build`.
 

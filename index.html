@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#182825">
+  <meta name="description" content="A real-time fantasy card duel across the bridges of Sunspire Crossing.">
+  <title>Riftline Arena</title>
+  <link rel="preload" href="/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="/src/interface.ts"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a id="home-link" class="brand" href="./" aria-label="Riftline Arena main menu">
+        <span class="emblem" aria-hidden="true">✦</span>
+        <span class="brand-name">Riftline <span>Arena</span></span>
+      </a>
+      <div class="topbar-actions">
+        <button id="sound-button" class="button secondary" type="button" aria-haspopup="dialog" aria-controls="sound-settings">Sound</button>
+        <a id="rules-button" class="manual-link" href="#field-manual" aria-haspopup="dialog">How to play</a>
+      </div>
+    </header>
+    <nav id="lobby-dock" class="lobby-dock" aria-label="Game menu">
+      <button id="open-workshop" class="dock-tab" type="button"><span class="dock-icon deck-icon" aria-hidden="true"></span>Deck</button>
+      <button id="open-arena" class="dock-tab" type="button" aria-current="page"><span class="dock-icon arena-icon" aria-hidden="true"></span>Arena</button>
+      <button id="open-challenges" class="dock-tab" type="button"><span class="dock-icon challenge-icon" aria-hidden="true"></span>Challenges</button>
+    </nav>
+
+    <section id="main-menu" class="screen" aria-labelledby="menu-title">
+      <div id="arena-card" class="arena-card" data-arena="normal">
+        <div class="arena-setup">
+          <div class="arena-meta">
+            <span>1v1 <span>vs. AI</span></span>
+            <span id="lobby-timing"></span>
+          </div>
+          <h1 id="menu-title" tabindex="-1">Sunspire Crossing</h1>
+          <fieldset id="difficulty-picker" class="difficulty-picker" aria-describedby="difficulty-note">
+            <legend>Bot difficulty</legend>
+            <label><input type="radio" name="difficulty" value="easy"><span>Easy</span></label>
+            <label><input type="radio" name="difficulty" value="normal" checked><span>Normal</span></label>
+            <label><input type="radio" name="difficulty" value="hard"><span>Hard</span></label>
+          </fieldset>
+          <p id="difficulty-note" class="difficulty-note">Defends the lane under the most pressure.</p>
+        </div>
+        <div class="arena-diorama">
+          <img id="lobby-key-art" width="900" height="771" alt="">
+        </div>
+        <div class="battle-entry">
+          <button id="play-match" class="button primary" type="button">Battle</button>
+          <div class="arena-actions">
+            <button id="open-online" class="button secondary" type="button">Play a friend</button>
+            <button id="open-drill" class="button secondary" type="button" aria-haspopup="dialog">Training</button>
+          </div>
+          <aside id="first-visit" class="first-visit" aria-label="New player tip" hidden>
+            <p><strong>New here?</strong> The guided drill teaches deployment in about a minute.</p>
+            <button id="first-visit-drill" class="button secondary" type="button">Try the drill</button>
+            <button id="first-visit-dismiss" class="first-visit-close" type="button" aria-label="Dismiss tip">×</button>
+          </aside>
+        </div>
+      </div>
+      <section class="lobby-loadout" aria-labelledby="lobby-hand-title">
+        <div class="loadout-heading">
+          <div><h2 id="lobby-hand-title">Equipped deck</h2><p id="equipped-deck" class="equipped-deck"></p></div>
+          <button id="edit-loadout" class="button secondary" type="button">Edit deck</button>
+        </div>
+        <ul id="lobby-hand"></ul>
+      </section>
+    </section>
+
+    <dialog id="sound-settings" class="field-manual sound-settings" aria-labelledby="sound-title">
+      <header class="manual-heading">
+        <h2 id="sound-title">Sound</h2>
+        <form method="dialog"><button class="button secondary" type="submit">Close</button></form>
+      </header>
+      <div class="sound-level">
+        <label for="sound-volume">Effects volume</label>
+        <output id="sound-volume-value" for="sound-volume" aria-live="off">0%</output>
+        <input id="sound-volume" type="range" min="0" max="100" step="1" value="0" autofocus>
+      </div>
+      <div class="sound-level">
+        <label for="music-volume">Music volume</label>
+        <output id="music-volume-value" for="music-volume" aria-live="off">0%</output>
+        <input id="music-volume" type="range" min="0" max="100" step="1" value="0">
+      </div>
+      <div class="sound-previews">
+        <button id="preview-comet" class="button secondary" type="button">Preview Ember Comet</button>
+        <button id="preview-frost" class="button secondary" type="button">Preview Frost Ring</button>
+      </div>
+    </dialog>
+
+    <dialog id="field-manual" class="field-manual" aria-labelledby="manual-title">
+      <header class="manual-heading">
+        <h2 id="manual-title">How to play</h2>
+        <form method="dialog"><button class="button secondary" type="submit" autofocus>Close</button></form>
+      </header>
+      <dl class="manual-rules">
+        <div>
+          <dt>Deploy</dt>
+          <dd>Tap a card and a glowing tile, or drag the card onto a tile. Fighters take half a second to deploy. Put melee fighters in front and shooters behind them. A gold dot beside a health bar means the fighter’s ability is ready.</dd>
+        </div>
+        <div>
+          <dt>Earn charge</dt>
+          <dd id="manual-charge"></dd>
+        </div>
+        <div>
+          <dt>Flying fighters</dt>
+          <dd>Storm Drake flies over the river. Shooter projectiles, towers and Ember Comet can hit it. Melee attacks and Frost Ring affect ground targets.</dd>
+        </div>
+        <div>
+          <dt>Cast a spell</dt>
+          <dd>Choose a spell and aim at either side of the arena. A red circle marks where the bot's spell will hit. Fighters can move out before it lands.</dd>
+        </div>
+        <div>
+          <dt>Win</dt>
+          <dd>Sentries open fire when an enemy enters the first row of tiles on their bank. Destroy a sentry to reach the core. The core fires back at nearby enemies in the open lane. Break the rival core to win. If both cores fall together, it’s a draw.</dd>
+        </div>
+        <div>
+          <dt>Overtime</dt>
+          <dd id="manual-overtime"></dd>
+        </div>
+      </dl>
+    </dialog>
+
+    <dialog id="training-menu" class="field-manual training-menu" aria-labelledby="training-menu-title">
+      <header class="manual-heading">
+        <h2 id="training-menu-title">Training</h2>
+        <form method="dialog"><button class="button secondary" type="submit">Close</button></form>
+      </header>
+      <div class="training-options">
+        <section>
+          <h3>Guided drill</h3>
+          <p>Learn where to deploy and how the Next card refills your hand. Yellow diamonds mark the lesson tiles. The bot sits this one out.</p>
+          <button id="start-drill" class="button primary" type="button" autofocus>Start guided drill</button>
+        </section>
+        <section>
+          <h3>Practice vs. bot</h3>
+          <p>Use your equipped deck and selected difficulty in an untimed fight. Break the rival core to win.</p>
+          <button id="start-practice" class="button secondary" type="button">Start practice</button>
+        </section>
+      </div>
+    </dialog>
+
+    <dialog id="challenge-briefing" class="field-manual challenge-briefing" aria-labelledby="briefing-title" aria-describedby="briefing-goal">
+      <header class="manual-heading">
+        <div>
+          <p class="briefing-kicker">Challenge briefing</p>
+          <h2 id="briefing-title"></h2>
+        </div>
+      </header>
+      <section class="briefing-mission" aria-labelledby="briefing-mission-title">
+        <h3 id="briefing-mission-title">Your mission</h3>
+        <p id="briefing-goal"></p>
+      </section>
+      <div id="briefing-wave" class="briefing-wave" role="group" aria-label="Incoming wave"></div>
+      <ul class="briefing-facts">
+        <li id="briefing-loadout"></li>
+        <li id="briefing-tip"></li>
+      </ul>
+      <form method="dialog" class="briefing-actions">
+        <button class="button secondary" type="submit" value="back">Back</button>
+        <button id="briefing-start" class="button primary" type="submit" value="start" autofocus>Begin</button>
+      </form>
+    </dialog>
+
+    <section id="deck-workshop" class="screen" aria-labelledby="workshop-title" hidden>
+      <div class="screen-heading">
+        <div>
+          <h1 id="workshop-title" tabindex="-1">Decks</h1>
+        </div>
+      </div>
+      <div class="workshop-layout">
+        <section class="panel workshop-panel deck-panel" aria-labelledby="deck-title">
+          <div id="deck-tabs" class="deck-tabs" role="group" aria-label="Saved decks"></div>
+          <div class="deck-header">
+            <h2 id="deck-title" tabindex="-1">Battle deck</h2>
+            <p class="deck-average" aria-live="polite"><span class="deck-average-gem"><strong id="deck-average">—</strong></span><span>Average<br>charge</span></p>
+            <p id="deck-count" class="section-hint" role="status"></p>
+          </div>
+          <div class="deck-board">
+            <div class="deck-stack">
+              <h3>Deck order</h3>
+              <ol id="opening-cards" class="deck-slots opening-cards"></ol>
+              <ol id="queued-cards" class="deck-slots queued-cards" start="5"></ol>
+              <p class="section-hint deck-order-note">Four random cards start in your hand. The rest are drawn in this order.</p>
+            </div>
+          </div>
+          <div class="deck-help">
+            <p id="deck-instructions" class="section-hint"></p>
+            <button id="browse-fighters" class="button secondary" type="button">Collection ↓</button>
+          </div>
+          <div id="slot-toolbar" class="slot-toolbar" aria-label="Selected card actions" role="group" hidden>
+            <button id="move-slot-up" class="button secondary" type="button">↑ Earlier</button>
+            <button id="move-slot-down" class="button secondary" type="button">↓ Later</button>
+            <button id="remove-selected-card" class="button secondary" type="button">Remove</button>
+          </div>
+          <div class="deck-actions">
+            <button id="default-deck" class="button secondary" type="button" title="Replace this deck with its starter lineup. Nothing changes until you save.">Reset to starter</button>
+            <p id="deck-feedback" class="section-hint" role="status" hidden></p>
+            <button id="save-deck" class="button primary" type="button">Save &amp; equip</button>
+          </div>
+        </section>
+        <section class="panel workshop-panel collection-panel" aria-labelledby="deck-roster-title">
+          <div class="deck-header collection-header">
+            <div><h2 id="deck-roster-title" tabindex="-1">Fighter collection</h2><p id="collection-count" class="section-hint" role="status"></p></div>
+            <button id="return-to-deck" class="button secondary" type="button">Back to deck ↑</button>
+          </div>
+          <div class="deck-filters">
+            <label for="deck-search">Search<input id="deck-search" type="search" placeholder="Name, role, or ability"></label>
+            <label for="deck-role">Role<select id="deck-role">
+              <option value="">All roles</option><option value="melee">Melee</option><option value="ranged">Ranged</option>
+              <option value="siege">Siege</option><option value="support">Support</option><option value="area">Area damage</option><option value="spell">Spells</option>
+              <option value="flying">Flying</option>
+            </select></label>
+          </div>
+          <div id="deck-inspector" class="deck-inspector">
+            <div id="inspected-portrait"></div>
+            <div>
+              <h3 id="inspected-name"></h3>
+              <p id="inspected-stats"></p>
+              <p id="inspected-move"></p>
+            </div>
+            <div class="inspector-actions">
+              <button id="apply-fighter" class="button primary" type="button"></button>
+              <button id="inspect-fighter" class="button secondary" type="button">Full profile</button>
+            </div>
+            <div id="collection-save" class="collection-save" hidden>
+              <span id="collection-save-note"></span>
+              <button id="save-from-collection" class="button primary" type="button">Save &amp; equip</button>
+            </div>
+          </div>
+          <div id="deck-roster" class="deck-roster" role="group" aria-label="Fighter cards"></div>
+          <p id="empty-roster" class="section-hint" hidden>No cards match your search.</p>
+        </section>
+      </div>
+    </section>
+
+    <section id="challenges" class="screen" aria-labelledby="challenges-title" hidden>
+      <div class="screen-heading">
+        <h1 id="challenges-title" tabindex="-1">Tactical Challenges</h1>
+      </div>
+      <ul id="challenge-list" class="challenge-list" role="list" aria-label="Available challenges"></ul>
+      <template id="challenge-card-template">
+        <li>
+          <article class="challenge-card panel">
+            <div class="challenge-banner">
+              <div class="challenge-brief">
+                <h2></h2>
+                <p class="challenge-goal"></p>
+                <p class="challenge-loadout section-hint"></p>
+                <p class="challenge-tip section-hint"></p>
+                <button class="button primary" type="button">Start challenge</button>
+              </div>
+              <div class="challenge-scene" aria-label="Incoming wave" role="group"></div>
+            </div>
+            <details class="challenge-attempts">
+              <summary>Recent attempts</summary>
+              <p>Finish an attempt to see charge spent and sentry health.</p>
+              <table class="challenge-comparison" hidden></table>
+            </details>
+          </article>
+        </li>
+      </template>
+    </section>
+
+    <section id="online-screen" class="screen" aria-labelledby="online-title" hidden>
+      <div class="screen-heading"><h1 id="online-title" tabindex="-1">Play a friend</h1></div>
+      <div class="online-panel panel">
+        <p id="online-intro">Create a private duel and send the link to your friend.</p>
+        <fieldset id="online-deck-picker" class="online-deck-picker">
+          <legend>Your deck for this duel</legend>
+          <div id="online-decks" class="online-decks"></div>
+          <p id="online-deck-note" class="online-deck-note"></p>
+        </fieldset>
+        <div class="online-actions">
+          <button id="create-invite" class="button primary" type="button">Create invite</button>
+          <button id="join-duel" class="button primary" type="button" hidden>Join duel</button>
+          <button id="leave-online" class="button secondary" type="button">Back to Arena</button>
+        </div>
+        <div id="invite-share" hidden>
+          <label for="invite-link">Invite link</label>
+          <div class="invite-row">
+            <input id="invite-link" type="text" readonly>
+            <button id="copy-invite" class="button secondary" type="button">Copy invite</button>
+          </div>
+          <p id="invite-network-note" hidden>To share with another laptop, open the game using the host laptop’s network address.</p>
+        </div>
+        <p id="online-room-status" role="status"></p>
+      </div>
+    </section>
+
+    <dialog id="card-profile" class="field-manual profile" aria-labelledby="fighter-name">
+          <header class="profile-header">
+            <div id="profile-portrait"></div>
+            <div class="profile-name"><p id="fighter-role" class="label"></p><h2 id="fighter-name" tabindex="-1"></h2></div>
+            <form method="dialog"><button class="button secondary" type="submit">Close</button></form>
+          </header>
+          <div class="profile-body">
+            <p id="fighter-summary" class="fighter-summary"></p>
+            <dl id="fighter-stats" class="fighter-stats"></dl>
+            <div id="fighter-ability" class="fighter-ability">
+              <h3 id="fighter-ability-name"></h3>
+              <p id="fighter-ability-detail"></p>
+              <p id="fighter-tip" class="fighter-tip"></p>
+            </div>
+          </div>
+          <div id="profile-stage" class="profile-stage">
+            <div class="preview-controls" role="group" aria-label="Preview mode">
+              <button id="preview-move" class="button" type="button" aria-pressed="true">Move</button>
+              <button id="preview-attack" class="button" type="button" aria-pressed="false">Attack</button>
+              <button id="preview-ability" class="button" type="button" aria-pressed="false">Ability</button>
+              <button id="preview-range" class="button" type="button" aria-pressed="false">Range</button>
+            </div>
+            <canvas id="fighter-preview" width="580" height="330" role="img" aria-label="Animated fighter preview"></canvas>
+          </div>
+          <div id="profile-actions" class="profile-actions" hidden>
+            <button id="profile-apply" class="button primary" type="button"></button>
+          </div>
+    </dialog>
+
+    <div id="match-screen" class="dashboard" aria-label="Match" hidden>
+      <section class="battle panel" aria-labelledby="arena-title">
+        <div class="battle-top">
+          <div class="battle-heading">
+            <h2 id="arena-title"><span id="arena-name">Sunspire Crossing</span> <span id="match-difficulty"></span></h2>
+            <button id="pause" class="button secondary" type="button" disabled>Pause</button>
+            <button id="leave-online-battle" class="button secondary" type="button" hidden>Leave duel</button>
+            <p id="online-connection" role="status" hidden></p>
+          </div>
+          <div class="scoreboard">
+            <div class="team player">
+              <strong class="team-name">Sunward Guard</strong>
+              <div class="team-stat">
+                <div class="sentry-health" role="group" aria-label="Sunward Guard sentries">
+                  <meter id="player-sentry-left" min="0" max="900" value="900" aria-label="Left sentry health"></meter>
+                  <meter id="player-sentry-right" min="0" max="900" value="900" aria-label="Right sentry health"></meter>
+                </div>
+                <p class="team-hp"><b id="player-health">1,800</b><small>sentry HP</small></p>
+              </div>
+              <span id="player-core" class="visually-hidden"></span>
+            </div>
+            <div id="match-clock" class="clock"><strong id="timer">2:00</strong><span id="phase">Regulation</span></div>
+            <div class="team rival">
+              <strong class="team-name">Emberwatch</strong>
+              <div class="team-stat">
+                <div class="sentry-health" role="group" aria-label="Emberwatch sentries">
+                  <meter id="rival-sentry-left" min="0" max="900" value="900" aria-label="Left sentry health"></meter>
+                  <meter id="rival-sentry-right" min="0" max="900" value="900" aria-label="Right sentry health"></meter>
+                </div>
+                <p class="team-hp"><b id="rival-health">1,800</b><small>sentry HP</small></p>
+              </div>
+              <span id="rival-core" class="visually-hidden"></span>
+            </div>
+          </div>
+          <div id="phase-track" class="phase-track" aria-hidden="true">
+            <span data-stage="regulation"></span><span data-stage="double"></span><span data-stage="triple"></span>
+          </div>
+          <aside id="training-task" class="training-task" aria-labelledby="training-title" hidden>
+            <div class="training-progress">
+              <strong id="training-title"></strong><span id="training-progress"></span>
+            </div>
+            <p id="training-copy"></p>
+            <p id="training-legend" class="training-legend"><span aria-hidden="true">◇</span> Yellow diamonds mark the goal. Green tiles still work.</p>
+          </aside>
+          <aside id="challenge-task" class="training-task" aria-labelledby="challenge-task-title" hidden>
+            <div class="training-progress"><strong id="challenge-task-title">Split Defense</strong></div>
+            <p id="challenge-task-goal"></p>
+          </aside>
+          <dl class="shortcuts" aria-label="Keyboard controls">
+            <dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>Select a card</dd>
+            <dt><kbd>↑↓←→</kbd></dt><dd>Choose a tile</dd>
+            <dt><kbd>Enter</kbd></dt><dd>Deploy</dd>
+            <dt><kbd>A</kbd>/<kbd>D</kbd></dt><dd>Deploy at bridge</dd>
+            <dt><kbd>Q</kbd>/<kbd>E</kbd></dt><dd>Deploy at sentry</dd>
+          </dl>
+        </div>
+        <div id="arena-field" class="field">
+          <canvas id="arena" width="800" height="730" role="img" aria-label="Sunspire Crossing with two bridges and a grid across both sides" tabindex="-1"></canvas>
+          <div id="deployment-grid" class="deployment-grid" role="group" aria-label="Deployment cells"></div>
+          <p id="combat-event" class="combat-event" role="status" hidden></p>
+          <div id="phase-banner" class="phase-banner" role="status" hidden>
+            <strong></strong><span></span>
+          </div>
+          <div class="overlay" id="overlay">
+            <div class="briefing">
+              <p id="overlay-label" class="label">Sunward Guard vs. Emberwatch</p>
+              <h2 id="overlay-title">Break the rival core.</h2>
+              <p id="overlay-copy">Play a card on any glowing tile to deploy a fighter. Break a sentry to open a route to the rival core.</p>
+              <div id="result-structures" class="result-lineups" role="group" aria-label="Structures standing" hidden></div>
+              <table id="challenge-result" class="challenge-comparison" aria-label="Challenge attempt comparison" hidden></table>
+              <table id="match-summary" class="match-summary" aria-label="Battle statistics" hidden>
+                <caption id="match-summary-caption"></caption>
+                <thead><tr><th scope="col">Stat</th><th scope="col">You</th><th scope="col">Rival</th></tr></thead>
+                <tbody id="match-summary-body"></tbody>
+              </table>
+              <div class="briefing-actions">
+                <button id="next-practice" class="button primary" type="button" hidden>Practice vs. bot</button>
+                <button id="primary-action" class="button primary" type="button">Start match</button>
+                <button id="result-edit-deck" class="button secondary" type="button" hidden>Edit deck</button>
+                <button id="match-menu" class="button secondary" type="button">Main menu</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <section class="command" aria-labelledby="command-title">
+          <h2 id="command-title" class="visually-hidden">Your hand</h2>
+          <div class="charge-row">
+            <span>Charge <strong id="charge-speed" hidden></strong></span>
+            <div id="charge-meter" class="charge-meter" aria-hidden="true"></div>
+            <strong><span id="charge">5</span> / 10</strong>
+          </div>
+          <div class="card-tray">
+            <div class="next-card-preview" role="group" aria-label="Next card">
+              <span class="next-label">Next</span>
+              <div id="next-card"></div>
+            </div>
+            <div id="hand" class="hand"></div>
+          </div>
+          <p id="status" class="status" role="status">Start a match to deploy your fighters.</p>
+        </section>
+      </section>
+    </div>
+  </main>
+
+</body>
+</html>

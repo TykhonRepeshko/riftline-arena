@@ -1,0 +1,146 @@
+/* Wide-screen layouts removed on 2026-12-03 when the owner chose one phone-style column for every screen size.
+   Kept for reference; restore by moving the blocks back into styles.css. */
+
+@media (min-width: 560px) and (max-width: 979px) {
+  .deck-drop-tray { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 980px) {
+  .shell:has(#lobby-dock:not([hidden])) { position: relative; padding-bottom: 20px; }
+  .shell:has(#main-menu:not([hidden])) { width: min(calc(100% - 48px), 1080px); grid-template-rows: auto minmax(min-content, 1fr); gap: 13px; padding-top: 14px; }
+  .lobby-dock, .shell:has(#main-menu:not([hidden])) .lobby-dock { position: absolute; grid-row: auto; inset: 14px auto auto 50%; width: min(38%, 374px); transform: translateX(-50%); }
+  .dock-tab { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; }
+  .dock-icon { transform: scale(.78); }
+  .shell:has(#lobby-dock:not([hidden])) .topbar { min-height: 52px; }
+  #main-menu { gap: 13px; }
+  .arena-card { grid-template: "setup scene" minmax(313px, 1fr) "actions actions" auto / minmax(0, .87fr) minmax(0, 1.13fr); align-items: stretch; padding: 0; }
+  .arena-card::before { background: linear-gradient(90deg,#172820 6%,#1d3228fa 28%,#213e2c70 56%,#182a2340), var(--arena-landscape) center / cover no-repeat; }
+  .arena-diorama::after { inset: 1% 3% 3%; }
+  #lobby-key-art { inset: 14px 0; height: calc(100% - 28px); }
+  .arena-setup { position: relative; align-self: stretch; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left; padding: 26px 0 26px clamp(24px, 4vw, 50px); }
+  .arena-meta { position: static; justify-content: flex-start; flex-wrap: wrap; gap: 6px; margin-bottom: 13px; }
+  .arena-card h1 { font-size: clamp(45px, 5.2vw, 70px); max-width: 10ch; }
+  .difficulty-picker { width: min(100%, 314px); margin: 17px 0 0; border-color: #91a28a; }
+  .difficulty-picker span { padding: 9px 3px; text-align: center; }
+  .difficulty-note { font-size: 12px; margin: 7px 0 0; }
+  .battle-entry { padding: 11px 12px 14px; border-top: 1px solid #d5ba8540; background: #14251dc2; }
+  .lobby-loadout { display: grid; grid-template-columns: minmax(135px, .7fr) minmax(0, 2.6fr); align-items: center; gap: 15px; padding: 10px 13px; }
+  .loadout-heading { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .loadout-heading h2 { font: 850 17px var(--title); }
+  #lobby-hand { margin: 0; gap: 8px; }
+  #lobby-hand .card-art { height: 61px; }
+  #lobby-hand li > span:last-child { padding: 4px 3px; font-size: 11px; }
+  #deck-workshop { width: min(100%, 1080px); }
+  .workshop-layout { grid-template-columns: minmax(340px, .91fr) minmax(0, 1.09fr); }
+  .workshop-card .card-art { max-height: clamp(84px, 13svh, 112px); }
+  #return-to-deck, #browse-fighters { display: none; }
+  .shell:has(#match-screen:not([hidden])) { --battle-width: min(100%, calc(231px + clamp(420px, (100svh - 214px) * 800 / 730, 690px))); }
+  .shell:has(#match-screen:not([hidden])) .topbar, .dashboard { width: var(--battle-width); margin-inline: auto; }
+  .dashboard .battle { display: grid; grid-template: "arena hud" auto "hand hud" auto / minmax(0, 1fr) 227px; }
+  .battle-top { grid-area: hud; align-self: stretch; border-left: 1px solid #d5aa7296; background: linear-gradient(155deg,#3b5243,#1b2b26 64%); }
+  .battle-heading { flex-wrap: wrap; padding: 13px 12px; gap: 9px; }
+  .battle-heading h2 { flex: 1 1 100%; font-size: 20px; }
+  .battle-heading .button { min-height: 32px; }
+  #match-difficulty { display: block; margin: 4px 0 0; }
+  .scoreboard { grid-template-columns: 1fr; padding: 12px; gap: 10px; background: none; }
+  .scoreboard .clock { grid-row: 1; text-align: left; padding: 7px 10px; }
+  .scoreboard .clock strong { font-size: 33px; }
+  .team, .team.rival { text-align: left; padding: 8px 10px; border-radius: 8px; border: 1px solid #9bb69555; background: #334e42; }
+  .team.rival { background: #50362f; border-color: #d08c7855; }
+  .team strong { font-size: 14px; margin-bottom: 2px; }
+  .phase-track { margin-inline: 12px; border-radius: 4px; }
+  .training-task { margin: 12px 8px; padding: 9px; border: 1px solid #f1be6688; border-radius: 8px; }
+  .field { grid-area: arena; }
+  .command { grid-area: hand; }
+}
+
+@media (min-width: 980px) and (pointer: fine) {
+  .shortcuts { display: grid; grid-template-columns: minmax(49px, auto) 1fr; gap: 5px 8px; margin: 14px 12px; padding: 10px 8px; border: 1px solid #769abe45; border-radius: 8px; color: var(--muted); font-size: 11px; line-height: 1.3; }
+  .shortcuts dd { margin: 0; }
+}
+
+/* ---------- Fit the whole battle in the window on laptops (redesign) ---------- */
+@media (min-width: 900px) {
+  .shell:has(#match-screen:not([hidden])) {
+    --arena-fit: min(calc((100svh - 64px) * 800 / 730), calc(100vw - 340px), 1000px);
+    --battle-width: calc(var(--arena-fit) + 290px);
+    padding-block: 6px 6px;
+  }
+  .shell:has(#match-screen:not([hidden])) .topbar { margin-bottom: 6px; padding-bottom: 4px; }
+  .dashboard .battle { grid-template: "arena hud" auto "arena hand" 1fr / var(--arena-fit) 290px; align-items: stretch; }
+  .battle-top { border-bottom: 0; border-left: 1px solid #e6c58a55; }
+  .battle-heading { flex-wrap: wrap; padding: 10px 12px 0; }
+  .battle-heading h2 { flex: 1 1 100%; font-size: 16px; }
+  .scoreboard { grid-template-columns: 1fr; padding: 8px 12px; gap: 6px; }
+  .scoreboard .clock { grid-row: 1; padding: 4px 10px; }
+  .scoreboard .clock strong { font-size: 28px; }
+  .team, .team.rival { text-align: left; }
+  .command { grid-area: hand; display: flex; flex-direction: column; justify-content: flex-end; border-top: 0; border-left: 1px solid #e6c58a55; padding: 10px 12px; }
+  .card-tray { grid-template-columns: 1fr; gap: 8px; }
+  .next-card-preview { justify-self: start; width: 46%; }
+  .hand { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .hand .card-art { height: clamp(48px, 9svh, 76px); }
+  .card-tray .card-name { font-size: 12px; }
+}
+
+@media (min-width: 900px) { #main-menu #lobby-hand { margin: 0; gap: 7px; } }
+
+/* ---------- Riftline compact top HUD on desktop (redesign) ---------- */
+@media (min-width: 980px) {
+  .shell:has(#match-screen:not([hidden])) { --battle-width: min(100%, clamp(440px, (100svh - 300px) * 800 / 730, 760px)); }
+  .dashboard .battle { grid-template: "hud" auto "arena" auto "hand" auto / minmax(0, 1fr); }
+  .battle-top { display: grid; grid-template-columns: 1fr; border-left: 0; border-bottom: 1px solid #e6c58a55; background: linear-gradient(#2c3f37, #22332d); }
+  .battle-heading { flex-wrap: nowrap; padding: 6px 12px 0; gap: 8px; }
+  .battle-heading h2 { flex: 1 1 auto; font-size: 15px; }
+  .battle-heading .button { min-height: 28px; padding-block: 4px; }
+  #match-difficulty { display: inline; margin: 0 0 0 6px; font-size: 12px; }
+  .scoreboard { grid-template-columns: 1fr auto 1fr; padding: 6px 12px; gap: 12px; }
+  .scoreboard .clock { grid-row: auto; text-align: center; padding: 4px 14px; }
+  .scoreboard .clock strong { font-size: 26px; }
+  .team, .team.rival { padding: 5px 10px; background: #2f4a3f; }
+  .team.rival { text-align: right; background: #4a332d; }
+  .phase-track { margin: 0 12px 6px; }
+  .shortcuts { display: none; }
+}
+
+@media (min-width: 900px) {
+  .battle-heading { padding: 8px 10px 0; gap: 6px; }
+  .battle-heading h2 { font-size: 14px; }
+  .scoreboard { padding: 6px 10px; gap: 5px; }
+  .scoreboard .clock strong { font-size: 24px; }
+  .team, .team.rival { padding: 4px 8px; }
+  .phase-track { margin: 0 10px 4px; }
+  .command { padding: 8px 10px; }
+  .charge-row { margin-bottom: 4px; }
+  .card-tray { gap: 6px; }
+  .next-card-preview { width: 40%; }
+  #next-card .card-art { height: clamp(28px, 5svh, 42px); }
+  .hand { gap: 6px; }
+  .hand .card { min-height: 0; }
+  .hand .card-art { height: clamp(38px, 7.5svh, 70px); }
+  .status { font-size: 11px; margin-top: 4px; }
+}
+
+/* ---------- Every screen fits the window; long lists scroll inside their panel (redesign) ---------- */
+@media (min-width: 900px) {
+  .shell:has(#main-menu:not([hidden]), #deck-workshop:not([hidden]), #challenges:not([hidden]), #online-screen:not([hidden])) {
+    box-sizing: border-box; height: 100svh; display: flex; flex-direction: column; padding-block: 10px; overflow: hidden;
+  }
+  .shell > .topbar { flex: none; }
+  #main-menu:not([hidden]), #deck-workshop:not([hidden]), #challenges:not([hidden]), #online-screen:not([hidden]) {
+    flex: 1; min-height: 0; display: flex; flex-direction: column;
+  }
+  #main-menu:not([hidden]) { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; }
+  #arena-card { min-height: 0; }
+  .arena-diorama { min-height: 0; }
+  #deck-workshop .screen-heading, #challenges .screen-heading { flex: none; margin: 4px 0 8px; }
+  .workshop-layout { flex: 1; min-height: 0; align-items: stretch; }
+  .workshop-layout > .workshop-panel { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+  #challenges .challenge-list { flex: 1; min-height: 0; overflow: auto; padding-right: 4px; overscroll-behavior: contain; }
+}
+
+/* Sidebar HUD on laptops: both teams stack and read left to right */
+@media (min-width: 900px) {
+  .team.rival .team-stat { flex-direction: row; }
+  .team .sentry-health meter { width: 30px; }
+}

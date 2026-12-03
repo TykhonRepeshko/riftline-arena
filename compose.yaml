@@ -1,0 +1,14 @@
+services:
+  game:
+    build: .
+    depends_on:
+      - duels
+    ports:
+      - "${RIFTLINE_BIND:-127.0.0.1}:${RIFTLINE_PORT:-8080}:80"
+  duels:
+    build:
+      context: .
+      target: duel-server
+    environment:
+      RIFTLINE_INVITE_ORIGIN: ${RIFTLINE_INVITE_ORIGIN:-}
+      RIFTLINE_TRUST_PROXY: "1"

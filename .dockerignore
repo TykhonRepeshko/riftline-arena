@@ -1,0 +1,15 @@
+**
+!package.json
+!pnpm-lock.yaml
+!tsconfig.json
+!index.html
+!styles.css
+!nginx.conf
+!public
+!public/**
+!src
+!src/**
+!server
+!server/**
+!tests
+!tests/**

@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Riftline style sample</title>
+<style>
+  body { margin: 0; background: #1d2a26; color: #f1e4c8; font: 14px/1.4 Georgia, serif; }
+  main { display: grid; gap: 16px; padding: 20px; justify-items: center; }
+  canvas { width: 960px; height: 600px; border-radius: 10px; box-shadow: 0 6px 24px #0008; }
+  p { margin: 0; opacity: .8; }
+</style>
+</head>
+<body>
+<main>
+  <canvas id="c" width="1920" height="1200"></canvas>
+  <p>Style sample: flat painted shapes, one ink outline, two-tone shading, team bases. Animated: idle, walk, wind-up, strike.</p>
+</main>
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+const INK = "#2b201b";
+const P = {
+  grass: ["#8db35f", "#76a04d", "#5f8740"], path: ["#d9c49a", "#c3ab7d"], stone: ["#c7b99d", "#a29378", "#7d705b"],
+  water: ["#5fb2bd", "#3f8fa0", "#2f6f80"], wood: ["#b47a45", "#8a5a30"], gold: "#e8b54d", cream: "#f6ead0",
+  skin: ["#f0c39a", "#d79c73"], blue: ["#4f8fe0", "#2f63ad"], ember: ["#e3683f", "#b0432a"],
+};
+const team = t => t === 0 ? P.blue : P.ember;
+
+function shape(fill, draw, line = 3) {
+  ctx.beginPath(); draw(); ctx.fillStyle = fill; ctx.fill();
+  ctx.lineWidth = line; ctx.strokeStyle = INK; ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.stroke();
+}
+function ellipse(x, y, rx, ry, fill, line) { shape(fill, () => ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2), line); }
+function rr(x, y, w, h, r, fill, line) { shape(fill, () => ctx.roundRect(x, y, w, h, r), line); }
+function poly(points, fill, line) { shape(fill, () => { ctx.moveTo(points[0], points[1]); for (let i = 2; i < points.length; i += 2) ctx.lineTo(points[i], points[i + 1]); ctx.closePath(); }, line); }
+function limb(x1, y1, x2, y2, w, fill) {
+  ctx.lineCap = "round"; ctx.strokeStyle = INK; ctx.lineWidth = w + 6;
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  ctx.strokeStyle = fill; ctx.lineWidth = w; ctx.stroke();
+}
+
+/* ---------- field ---------- */
+function field() {
+  const g = ctx.createLinearGradient(0, 0, 0, 1200);
+  g.addColorStop(0, P.grass[0]); g.addColorStop(1, P.grass[1]);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 1920, 1200);
+  // painted grass tufts, not a grid
+  for (let i = 0; i < 260; i++) {
+    const x = (i * 397) % 1920, y = (i * 211) % 1200;
+    ctx.fillStyle = i % 3 ? "#9cc26a" : P.grass[2];
+    ctx.beginPath(); ctx.ellipse(x, y, 10 + i % 7, 4, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  // river band
+  shape(P.water[1], () => { ctx.moveTo(0, 520); ctx.bezierCurveTo(600, 470, 1300, 580, 1920, 510); ctx.lineTo(1920, 690); ctx.bezierCurveTo(1300, 760, 600, 650, 0, 700); ctx.closePath(); }, 5);
+  ctx.strokeStyle = P.water[0]; ctx.lineWidth = 6;
+  for (let k = 0; k < 4; k++) { ctx.beginPath(); for (let x = 0; x <= 1920; x += 40) ctx.lineTo(x, 560 + k * 34 + Math.sin(x / 90 + k + t * 2) * 6); ctx.stroke(); }
+  // paths to bridges
+  for (const bx of [520, 1400]) {
+    shape(P.path[0], () => { ctx.moveTo(bx - 90, 1200); ctx.bezierCurveTo(bx - 120, 900, bx - 70, 780, bx - 80, 700); ctx.lineTo(bx + 80, 700); ctx.bezierCurveTo(bx + 70, 780, bx + 120, 900, bx + 90, 1200); ctx.closePath(); }, 4);
+    shape(P.path[0], () => { ctx.moveTo(bx - 80, 0); ctx.bezierCurveTo(bx - 110, 250, bx - 70, 400, bx - 80, 510); ctx.lineTo(bx + 80, 510); ctx.bezierCurveTo(bx + 70, 400, bx + 110, 250, bx + 80, 0); ctx.closePath(); }, 4);
+    for (let y = 30; y < 1200; y += 70) if (y < 500 || y > 710) ellipse(bx + Math.sin(y) * 30, y, 16, 8, P.path[1], 2);
+    // stone bridge
+    rr(bx - 110, 480, 220, 250, 18, P.stone[1], 5);
+    rr(bx - 92, 480, 184, 250, 10, P.stone[0], 4);
+    for (let y = 505; y < 720; y += 36) { ctx.strokeStyle = P.stone[2]; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(bx - 88, y); ctx.lineTo(bx + 88, y); ctx.stroke(); }
+    for (const s of [-1, 1]) for (const y of [490, 720]) rr(bx + s * 104 - 16, y - 20, 32, 40, 8, P.stone[1], 4);
+  }
+}
+
+/* ---------- sentry ---------- */
+function sentry(x, y, side, aim) {
+  const [main, dark] = team(side);
+  ellipse(x, y + 8, 120, 40, "#0003", 0);
+  rr(x - 92, y - 60, 184, 70, 20, P.stone[2], 5);
+  rr(x - 80, y - 190, 160, 150, 18, P.stone[0], 5);
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) rr(x - 66 + c * 46 + (r % 2) * 20, y - 176 + r * 42, 34, 28, 6, P.stone[1], 2);
+  // banner
+  poly([x - 26, y - 150, x + 26, y - 150, x + 26, y - 70, x, y - 88, x - 26, y - 70], main, 4);
+  ellipse(x, y - 122, 10, 10, P.gold, 3);
+  // crenellations
+  for (let c = 0; c < 5; c++) rr(x - 92 + c * 38, y - 222, 32, 40, 6, P.stone[1], 4);
+  // crossbow turret
+  ctx.save(); ctx.translate(x, y - 232); ctx.rotate(aim);
+  rr(-14, -10, 70, 20, 6, P.wood[0], 4);
+  limb(46, -30, 46, 30, 6, P.wood[1]);
+  ctx.restore();
+  ellipse(x, y - 232, 26, 18, dark, 4);
+}
+
+/* ---------- fighters (built from parts so each part can animate) ---------- */
+function base(x, y, side) {
+  const [main] = team(side);
+  ellipse(x, y, 54, 18, main + "66", 0);
+  ctx.beginPath(); ctx.ellipse(x, y, 54, 18, 0, 0, Math.PI * 2); ctx.lineWidth = 4; ctx.strokeStyle = main; ctx.stroke();
+}
+function pose(time, speed) {
+  const walk = Math.sin(time * speed);
+  return { step: walk, bob: Math.abs(walk) * 5, breathe: Math.sin(time * 3) * 1.5 };
+}
+// attack curve: anticipation (pull back), fast strike, follow-through, settle
+function strike(phase) {
+  if (phase < .45) return -Math.sin(phase / .45 * Math.PI / 2) * .6;
+  if (phase < .6) return -.6 + (phase - .45) / .15 * 1.8;
+  return 1.2 * (1 - (phase - .6) / .4) ** 2;
+}
+
+function boltScout(x, y, side, t, mode) {
+  const [main, dark] = team(side);
+  const p = pose(t, mode === "walk" ? 11 : 0);
+  const a = mode === "attack" ? strike((t * .9) % 1) : 0;
+  base(x, y, side);
+  ctx.save(); ctx.translate(x, y - p.bob);
+  limb(-12, -40, -14 - p.step * 14, -6, 12, dark);
+  limb(12, -40, 14 + p.step * 14, -6, 12, dark);
+  ellipse(-16 - p.step * 14, -4, 13, 7, P.wood[1], 3); ellipse(16 + p.step * 14, -4, 13, 7, P.wood[1], 3);
+  rr(-24, -88 + p.breathe, 48, 54, 16, main, 4);
+  rr(-24, -60 + p.breathe, 48, 10, 4, P.wood[0], 3);
+  // scarf trailing
+  poly([-14, -86, -48 - p.step * 6, -96 + p.step * 4, -42, -78, -10, -76], P.gold, 3);
+  // sword arm
+  ctx.save(); ctx.translate(18, -76); ctx.rotate(-.4 + a * 1.3);
+  limb(0, 0, 26, 10, 10, P.skin[0]);
+  poly([26, 0, 80, -12, 86, -4, 30, 18], P.cream, 3); rr(20, -4, 12, 26, 4, P.gold, 3);
+  ctx.restore();
+  limb(-18, -76, -32, -50 + p.step * 6, 10, P.skin[0]);
+  ellipse(0, -114 + p.breathe, 28, 27, P.skin[0], 4);
+  shape(P.wood[0], () => { ctx.ellipse(0, -124 + p.breathe, 30, 18, 0, Math.PI, 0); ctx.lineTo(28, -118 + p.breathe); ctx.lineTo(-28, -118 + p.breathe); ctx.closePath(); }, 4);
+  ellipse(10, -112 + p.breathe, 4, 5, INK, 0); ellipse(-6, -112 + p.breathe, 4, 5, INK, 0);
+  ctx.restore();
+}
+
+function dockGuard(x, y, side, t, mode) {
+  const [main, dark] = team(side);
+  const p = pose(t, mode === "walk" ? 7 : 0);
+  const a = mode === "attack" ? strike((t * .7) % 1) : 0;
+  base(x, y, side);
+  ctx.save(); ctx.translate(x, y - p.bob * .6);
+  limb(-18, -44, -20 - p.step * 9, -6, 18, P.stone[2]);
+  limb(18, -44, 20 + p.step * 9, -6, 18, P.stone[2]);
+  rr(-40, -104 + p.breathe, 80, 66, 20, P.stone[1], 5);
+  rr(-30, -96 + p.breathe, 60, 48, 14, main, 4);
+  // hammer behind
+  ctx.save(); ctx.translate(30, -90); ctx.rotate(-1.1 + a * 1.6);
+  limb(0, 0, 0, -60, 8, P.wood[1]); rr(-26, -84, 52, 30, 8, P.stone[0], 4);
+  ctx.restore();
+  ellipse(0, -128 + p.breathe, 30, 28, P.skin[1], 4);
+  shape(P.stone[0], () => { ctx.ellipse(0, -134 + p.breathe, 34, 26, 0, Math.PI, 0); ctx.closePath(); }, 4);
+  rr(-6, -170 + p.breathe, 12, 16, 4, main, 3);
+  ellipse(-9, -126 + p.breathe, 4, 5, INK, 0); ellipse(9, -126 + p.breathe, 4, 5, INK, 0);
+  // tower shield front
+  ctx.save(); ctx.translate(-34 - a * 10, -70);
+  poly([-24, -46, 24, -46, 24, 20, 0, 44, -24, 20], P.cream, 5);
+  poly([-14, -34, 14, -34, 14, 14, 0, 30, -14, 14], main, 3);
+  ellipse(0, -6, 8, 8, P.gold, 3);
+  ctx.restore();
+  ctx.restore();
+}
+
+function arcSlinger(x, y, side, t, mode) {
+  const [main, dark] = team(side);
+  const p = pose(t, mode === "walk" ? 8 : 0);
+  const phase = (t * .8) % 1;
+  const a = mode === "attack" ? strike(phase) : 0;
+  base(x, y, side);
+  ctx.save(); ctx.translate(x, y - p.bob * .8);
+  // robe
+  poly([-30, -4, 30, -4, 20, -92 + p.breathe, -20, -92 + p.breathe], dark, 4);
+  poly([-22, -4, 22, -4, 14, -86 + p.breathe, -14, -86 + p.breathe], main, 3);
+  rr(-24, -54, 48, 10, 4, P.gold, 3);
+  // staff arm with charge orb
+  ctx.save(); ctx.translate(20, -80 + p.breathe); ctx.rotate(-.2 - a * .5);
+  limb(0, 0, 20, -14, 9, P.skin[0]);
+  limb(22, 40, 22, -70, 7, P.wood[1]);
+  const glow = mode === "attack" && phase < .55 ? phase / .55 : mode === "attack" ? 1 - (phase - .55) / .45 : .2;
+  ctx.fillStyle = `rgba(255,226,140,${.25 + glow * .5})`;
+  ctx.beginPath(); ctx.arc(22, -80, 18 + glow * 16, 0, Math.PI * 2); ctx.fill();
+  ellipse(22, -80, 11, 11, "#ffe38c", 3);
+  ctx.restore();
+  ellipse(0, -112 + p.breathe, 26, 26, P.skin[0], 4);
+  // pointed hood
+  poly([-30, -108 + p.breathe, 0, -170 + p.breathe, 30, -108 + p.breathe, 20, -120 + p.breathe, -20, -120 + p.breathe], main, 4);
+  ellipse(-8, -110 + p.breathe, 4, 5, INK, 0); ellipse(8, -110 + p.breathe, 4, 5, INK, 0);
+  ctx.restore();
+  // bolt in flight after release
+  if (mode === "attack" && phase > .55) {
+    const f = (phase - .55) / .45, sx = x + 42, sy = y - 180;
+    const tx = sx + (side === 0 ? 1 : -1) * 280 * f;
+    ctx.strokeStyle = "#ffe38c"; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(tx - 40 * (side === 0 ? 1 : -1), sy - 20 * f); ctx.lineTo(tx, sy - 40 * Math.sin(f * Math.PI)); ctx.stroke();
+  }
+}
+
+let t = 0;
+function frame(now) {
+  t = now / 1000;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  field();
+  sentry(1400, 330, 1, Math.PI / 2 + Math.sin(t) * .3);
+  sentry(520, 1120, 0, -Math.PI / 2 + Math.sin(t * 1.3) * .3);
+  arcSlinger(300, 1000, 0, t, "attack");
+  boltScout(520 + ((t * 120) % 500) * -0 , 900 - ((t * 90) % 260), 0, t, "walk");
+  dockGuard(760, 980, 0, t, "attack");
+  boltScout(1180, 860, 1, t + .3, "attack");
+  dockGuard(1400, 420 + ((t * 60) % 120), 1, t, "walk");
+  arcSlinger(1660, 340, 1, t + .4, "idle");
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
